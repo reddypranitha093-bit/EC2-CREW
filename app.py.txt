@@ -1,0 +1,28 @@
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)  # Allows frontend to connect to backend
+
+# Temporary in-memory storage (replace with a database later if needed)
+items = []
+
+@app.route("/api/items", methods=["GET"])
+def get_items():
+    return jsonify(items), 200
+
+@app.route("/api/items", methods=["POST"])
+def add_item():
+    data = request.get_json()
+    if not data or not data.get("name"):
+        return jsonify({"error": "Name is required"}), 400
+    
+    new_item = {
+        "id": len(items) + 1,
+        "name": data["name"].strip()
+    }
+    items.append(new_item)
+    return jsonify(new_item), 201
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
